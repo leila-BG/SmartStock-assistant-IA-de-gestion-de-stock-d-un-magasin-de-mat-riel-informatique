@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="UTF-8"><title>SmartStock</title>
+<style>
+ body{font-family:sans-serif;max-width:700px;margin:30px auto;padding:0 10px}
+ #log{border:1px solid #ccc;border-radius:8px;height:420px;overflow:auto;padding:10px;white-space:pre-wrap}
+ .u{color:#1a4f8b;margin:6px 0}.a{background:#f1f5f9;padding:6px;border-radius:6px;margin:6px 0}
+ form{display:flex;gap:6px;margin-top:10px}input{flex:1;padding:8px}
+</style></head><body>
+<h2>📦 SmartStock — assistant de stock</h2>
+<div id="log"></div>
+<form id="f"><input id="m" placeholder="Ex : Combien de souris sans fil reste-t-il ?" autocomplete="off"><button>Envoyer</button></form>
+<script>
+const cid = "conv-" + Math.random().toString(36).slice(2,8);
+const log = document.getElementById('log');
+function add(cls, t){ const d=document.createElement('div'); d.className=cls; d.textContent=t; log.appendChild(d); log.scrollTop=log.scrollHeight; }
+document.getElementById('f').onsubmit = async e => {
+  e.preventDefault();
+  const m = document.getElementById('m'); const text = m.value.trim(); if(!text) return;
+  add('u','Vous : '+text); m.value='';
+  try {
+    const r = await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:text,conversationId:cid})});
+    const j = await r.json(); add('a', j.reponse);
+  } catch(err){ add('a','Erreur : '+err); }
+};
+</script></body></html>
